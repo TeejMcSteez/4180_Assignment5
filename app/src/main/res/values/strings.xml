@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Assignment5</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello">Welcome!!</string>
+    <string name="start_button">Start</string>
+    <string name="next_button">Next</string>
+    <string name="create_user_info_title">Create User Info</string>
+    <string name="create_user_info_name">Name</string>
+    <string name="create_user_info_email">Email</string>
+    <string name="create_user_info_role">Role</string>
+    <string name="create_user_info_student">Student</string>
+    <string name="create_user_info_employee">Employee</string>
+    <string name="create_user_info_other">Other</string>
+    <string name="create_user_info_name_hint">Enter Name</string>
+    <string name="create_user_info_email_hint">Enter Email</string>
+</resources>
