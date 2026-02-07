@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import com.example.assignment5.databinding.FragmentWelcomeBinding
 
 /**
  * A simple [Fragment] subclass.
@@ -13,7 +14,6 @@ import android.widget.Button
  * create an instance of this fragment.
  */
 class WelcomeFragment : Fragment() {
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?

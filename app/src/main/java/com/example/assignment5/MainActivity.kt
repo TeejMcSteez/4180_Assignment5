@@ -1,12 +1,13 @@
 package com.example.assignment5
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), CreateUserFragment.CreateUserListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,5 +23,12 @@ class MainActivity : AppCompatActivity() {
                 .replace(R.id.main_container, WelcomeFragment.newInstance())
                 .commit()
         }
+    }
+
+    override fun sendUser(user: User) {
+        Log.d("USER_LOG", "User from createUser: ${user.name}, ${user.email}, ${user.role}")
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.main_container, ProfileFragment.newInstance())
+            .commit()
     }
 }

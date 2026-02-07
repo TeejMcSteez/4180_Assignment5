@@ -1,5 +1,6 @@
 package com.example.assignment5
 
+import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -41,8 +42,38 @@ class CreateUserFragment : Fragment() {
                     return@setOnClickListener
                 }
             }
+            if (name == "null" || name.trim() == "") {
+                Toast.makeText(view.context, "Name is blank!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (email == "null" || email.trim() == "") {
+                Toast.makeText(view.context, "email is blank!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (role.trim() == "") {
+                Toast.makeText(view.context, "role is blank!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val u = User(name, email, role)
+            cul.sendUser(u)
         }
+    }
+    val cul = CreateUserListener.CreateCUL()
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+    }
 
+    //define activity communication interface in the fragment
+    public interface CreateUserListener {
+        fun sendUser(user: User)
+
+        companion object CreateCUL {
+            operator fun invoke(): CreateUserListener {
+                return object : CreateUserListener {
+                    override fun sendUser(user: User) {}
+                }
+            }
+        }
     }
 
     companion object {
