@@ -7,7 +7,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
-class MainActivity : AppCompatActivity(), CreateUserFragment.CreateUserListener {
+class MainActivity :
+    AppCompatActivity(),
+    CreateUserFragment.UserListener,
+    WelcomeFragment.WelcomeListener,
+    ProfileFragment.ProfileListener,
+    UpdateUserFragment.UpdateUserListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,10 +30,39 @@ class MainActivity : AppCompatActivity(), CreateUserFragment.CreateUserListener 
         }
     }
 
+    override fun next() {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.main_container, CreateUserFragment.newInstance())
+            .addToBackStack(null)
+            .commit()
+    }
+
     override fun sendUser(user: User) {
         Log.d("USER_LOG", "User from createUser: ${user.name}, ${user.email}, ${user.role}")
         supportFragmentManager.beginTransaction()
-            .replace(R.id.main_container, ProfileFragment.newInstance())
+            .replace(R.id.main_container, ProfileFragment.newInstance(user))
+            .addToBackStack(null)
+            .commit()
+    }
+
+    override fun updateProfile(user: User?) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.main_container, UpdateUserFragment.newInstance(user!!))
+            .addToBackStack(null)
+            .commit()
+    }
+
+    override fun updateUser(user: User?) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.main_container, ProfileFragment.newInstance(user!!))
+            .addToBackStack(null)
+            .commit()
+    }
+
+    override fun cancel(oldUser: User?) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.main_container, ProfileFragment.newInstance(oldUser!!))
+            .addToBackStack(null)
             .commit()
     }
 }

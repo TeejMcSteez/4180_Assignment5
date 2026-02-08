@@ -11,7 +11,6 @@ import android.widget.RadioGroup
 import android.widget.Toast
 import com.example.assignment5.databinding.FragmentCreateUserBinding
 import com.google.android.material.textfield.TextInputEditText
-import org.w3c.dom.Text
 
 /**
  * A simple [Fragment] subclass.
@@ -19,66 +18,82 @@ import org.w3c.dom.Text
  * create an instance of this fragment.
  */
 class CreateUserFragment : Fragment() {
+    private var createUserListener: UserListener? = null
 
+    private var _binding: FragmentCreateUserBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        if (context is UserListener) {
+            createUserListener = context
+        } else {
+            throw RuntimeException("$context must implement UserListener")
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_create_user, container, false)
+        _binding = FragmentCreateUserBinding.inflate(inflater, container, false)
+        return binding.root
     }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        activity?.title = "Create User"
+
         view.findViewById<Button>(R.id.nextButton).setOnClickListener {
-            val name = view.findViewById<TextInputEditText>(R.id.createNameInput).toString()
-            val email = view.findViewById<TextInputEditText>(R.id.createEmailInput).toString()
-            val rid = view.findViewById<RadioGroup>(R.id.createRoleRadioGroup).checkedRadioButtonId
+            val nameInput = binding.createNameInput
+            val emailInput = binding.createEmailInput
+            val radioGroup = binding.createRoleRadioGroup
+
+            val name = nameInput.text.toString()
+            val email = emailInput.text.toString()
+            val rid = radioGroup.checkedRadioButtonId
+            
             val role = when (rid) {
                 R.id.studentRadioButton -> "Student"
                 R.id.employeeRadioButton -> "Employee"
                 R.id.otherRadioButton -> "Other"
-                else -> {
-                    return@setOnClickListener
-                }
+                else -> ""
             }
-            if (name == "null" || name.trim() == "") {
+
+            if (name.isBlank()) {
                 Toast.makeText(view.context, "Name is blank!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            if (email == "null" || email.trim() == "") {
-                Toast.makeText(view.context, "email is blank!", Toast.LENGTH_SHORT).show()
+            if (email.isBlank()) {
+                Toast.makeText(view.context, "Email is blank!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            if (role.trim() == "") {
-                Toast.makeText(view.context, "role is blank!", Toast.LENGTH_SHORT).show()
+            if (role.isBlank()) {
+                Toast.makeText(view.context, "Role is not selected!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val u = User(name, email, role)
-            cul.sendUser(u)
+
+            val user = User(name, email, role)
+            createUserListener?.sendUser(user)
         }
     }
-    val cul = CreateUserListener.CreateCUL()
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
+
+    override fun onDetach() {
+        super.onDetach()
+        createUserListener = null
     }
 
-    //define activity communication interface in the fragment
-    public interface CreateUserListener {
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    interface UserListener {
         fun sendUser(user: User)
-
-        companion object CreateCUL {
-            operator fun invoke(): CreateUserListener {
-                return object : CreateUserListener {
-                    override fun sendUser(user: User) {}
-                }
-            }
-        }
     }
 
     companion object {
         @JvmStatic
-        fun newInstance() =
-            CreateUserFragment()
+        fun newInstance() = CreateUserFragment()
     }
 }
