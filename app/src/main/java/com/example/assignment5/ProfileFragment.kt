@@ -6,27 +6,18 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.TextView
 import com.example.assignment5.databinding.FragmentProfileBinding
 
-/**
- * A simple [Fragment] subclass.
- * Use the [ProfileFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class ProfileFragment : Fragment() {
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private val ARG_USER = "user"
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
     private var user: User? = null
-    private var createProfileListener: ProfileListener? = null
+    private var profileListener: ProfileListener? = null
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
         if (context is ProfileListener) {
-            createProfileListener = context
+            profileListener = context
         } else {
             throw RuntimeException("$context must implement ProfileListener")
         }
@@ -40,8 +31,7 @@ class ProfileFragment : Fragment() {
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
-        // Inflate the layout for this fragment
+                              savedInstanceState: Bundle?): View {
         _binding = FragmentProfileBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -49,17 +39,22 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         activity?.title = "Profile"
-
-        binding.profileName.text = user?.name
-        binding.profileEmail.text = user?.email
-        binding.profileRole.text = user?.role
-
+        updateUI()
 
         binding.updateButton.setOnClickListener {
-            createProfileListener?.updateProfile(user)
+            profileListener?.updateProfile(user)
         }
-
     }
+
+    override fun onResume() {
+        super.onResume()
+        // When we pop back to this fragment, refresh the user from arguments
+        arguments?.let {
+            user = it.getParcelable(ARG_USER)
+        }
+        updateUI()
+    }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -68,7 +63,15 @@ class ProfileFragment : Fragment() {
 
     override fun onDetach() {
         super.onDetach()
-        createProfileListener = null
+        profileListener = null
+    }
+
+    private fun updateUI() {
+        user?.let {
+            binding.profileName.text = it.name
+            binding.profileEmail.text = it.email
+            binding.profileRole.text = it.role
+        }
     }
 
     interface ProfileListener {
@@ -76,18 +79,12 @@ class ProfileFragment : Fragment() {
     }
 
     companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @return A new instance of fragment ProfileFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic fun newInstance(param1: User) =
+        private const val ARG_USER = "user"
+        
+        @JvmStatic fun newInstance(user: User) =
                 ProfileFragment().apply {
                     arguments = Bundle().apply {
-                        putParcelable(ARG_USER, param1)
+                        putParcelable(ARG_USER, user)
                     }
                 }
     }

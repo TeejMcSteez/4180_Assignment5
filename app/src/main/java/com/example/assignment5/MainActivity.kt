@@ -40,7 +40,7 @@ class MainActivity :
     override fun sendUser(user: User) {
         Log.d("USER_LOG", "User from createUser: ${user.name}, ${user.email}, ${user.role}")
         supportFragmentManager.beginTransaction()
-            .replace(R.id.main_container, ProfileFragment.newInstance(user))
+            .replace(R.id.main_container, ProfileFragment.newInstance(user), "ProfileFragment")
             .addToBackStack(null)
             .commit()
     }
@@ -53,16 +53,12 @@ class MainActivity :
     }
 
     override fun updateUser(user: User?) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.main_container, ProfileFragment.newInstance(user!!))
-            .addToBackStack(null)
-            .commit()
+        val fragment = supportFragmentManager.findFragmentByTag("ProfileFragment")
+        fragment?.arguments?.putParcelable("user", user)
+        supportFragmentManager.popBackStack()
     }
 
     override fun cancel(oldUser: User?) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.main_container, ProfileFragment.newInstance(oldUser!!))
-            .addToBackStack(null)
-            .commit()
+        supportFragmentManager.popBackStack()
     }
 }
